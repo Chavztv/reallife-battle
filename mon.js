@@ -14,7 +14,7 @@ function heading(){const M=matrix();return Math.atan2(-M[5],-M[2])}
 function spawn(first){const h=heading()+(first?0:(Math.random()-.5)*4.2),p=first?0:(Math.random()-.4)*.6;
 mons.push({w:[Math.cos(p)*Math.cos(h),Math.cos(p)*Math.sin(h),Math.sin(p)],d:6,sp:.25+Math.random()*.15,hue:Math.random()*360|0,k:Math.random()*8|0,t:Math.random()*9,hp:1})}
 // forest boss: a walking tree stump, 5 hits
-function boss(){spawn(true);const b=mons[mons.length-1];b.b=1;b.hp=5;b.d=3;b.sp=.2;beep(90,50,.9,'square')}
+function boss(){spawn(true);const b=mons[mons.length-1];b.b=1;b.hp=10;b.d=3;b.sp=.2;beep(90,50,.9,'square')}
 function stump(x,y,r,m){const step=Math.sin(m.t*4),poly=(c,p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill();g.stroke()};
 g.save();g.translate(x,y+Math.abs(step)*r*.06);g.rotate(step*.05);g.scale(r/100,r/100);g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#2a1a0e';const wood=m.flash>0?'#fff':'#8a5a32';
 for(const k of[-1,1]){const up=Math.max(0,step*k)*14;poly(wood,[k*20,50,k*62,50,k*92,100-up,k*68,92-up,k*56,108-up,k*42,90-up,k*16,100-up]);poly(wood,[k*66,-12,k*112,8,k*118,44,k*100,34,k*96,52,k*86,30,k*62,24])}
@@ -24,10 +24,10 @@ g.fillStyle='#d8ad73';g.beginPath();g.ellipse(0,-62,70,22,0,0,7);g.fill();g.stro
 g.fillStyle='#5f9e3a';for(const[a,b,c]of[[-62,-58,17],[-42,-48,11],[58,-55,15],[44,-44,8]]){g.beginPath();g.arc(a,b,c,0,7);g.fill()}
 g.fillStyle='#170d06';for(const k of[-1,1]){g.beginPath();g.ellipse(k*27,-18,18,14,k*.35,0,7);g.fill()}g.fillStyle='#ffb52e';for(const k of[-1,1]){g.beginPath();g.arc(k*25,-17,7,0,7);g.fill()}
 poly('#170d06',[-40,18,-24,26,-10,16,4,28,18,16,30,26,40,18,28,50,-28,50]);
-g.fillStyle='#000';g.fillRect(-50,-104,100,11);g.fillStyle='#7ddc4a';g.fillRect(-48,-102,96*Math.max(0,m.hp)/5,7);g.restore()}
+g.fillStyle='#000';g.fillRect(-50,-104,100,11);g.fillStyle='#7ddc4a';g.fillRect(-48,-102,96*Math.max(0,m.hp)/10,7);g.restore()}
 function zombie(){spawn();const z=mons[mons.length-1];z.z=1;z.hp=3;z.d=6;z.sp=.4;beep(110,70,.8,'sawtooth')}
 function beep(f,to,dur,type){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);a.gain.setValueAtTime(.15,t);a.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+dur)}
-function fire(){if(!playing||performance.now()<cool)return;cool=performance.now()+220;shot=1;aim=lock&&lock.s?{...lock.s}:{x:W/2,y:H/2};beep(700,300,.12,'sine');
+function fire(){if(!playing||performance.now()<cool)return;cool=performance.now()+100;shot=1;aim=lock&&lock.s?{...lock.s}:{x:W/2,y:H/2};beep(700,300,.12,'sine');
 const hit=lock&&lock.s&&mons.includes(lock)?lock:null;
 if(!hit)return;hit.hp--;hit.flash=1;if(hit.hp>0)return;
 mons.splice(mons.indexOf(hit),1);score++;beep(500,1400,.3,'sine');for(let i=0;i<26;i++){const a=Math.random()*7,s=80+Math.random()*320;parts.push({x:hit.s.x,y:hit.s.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,hue:hit.hue})}}
@@ -92,7 +92,7 @@ function unused(){playing=false;if(score>best){best=score;try{localStorage.setIt
 async function motion(){try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission&&await D.requestPermission()!=='granted')return;addEventListener('deviceorientation',onOri)}catch(e){}}
 function start(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}score=0;hp=3;mons=[];parts=[];spawnT=.6;bt=4;zt=6;chomp=0;hurt=0;lock=null;playing=true;spawn(true)}
 function stop(){playing=false;mons=[];parts=[];chomp=0;hurt=0;shot=0}
-let px,py,moved=0;addEventListener('pointerdown',e=>{if(!playing||e.target.closest('#menu'))return;px=e.clientX;py=e.clientY;held=Math.hypot(e.clientX-(W-66),e.clientY-(H-(W>H?100:130)))<56;fire()});
+let px,py,moved=0;addEventListener('pointerdown',e=>{if(!playing||e.target.closest('#menu'))return;px=e.clientX;py=e.clientY;held=true;fire()});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>held=false);
 addEventListener('pointermove',e=>{if(!playing||gotMotion||px==null)return;dragYaw+=(e.clientX-px)/F;dragPitch=Math.max(-1,Math.min(1,dragPitch+(e.clientY-py)/F));px=e.clientX;py=e.clientY});
 addEventListener('pointerup',()=>px=null);
