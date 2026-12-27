@@ -84,4 +84,7 @@ addEventListener('pointermove',e=>{if(!playing||gotMotion||px==null)return;dragY
 addEventListener('pointerup',()=>px=null);
 requestAnimationFrame(frame);
 
-return{motion,start,stop,get on(){return playing}}})();
+// lets the battle screen pin bullet marks to the room as the phone turns
+function pin(x,y,f){if(!gotMotion)return null;const a=(screen.orientation?screen.orientation.angle:window.orientation||0)*rad,co=Math.cos(a),n=Math.sin(a),sx=(x-innerWidth/2)/f,sy=-(y-innerHeight/2)/f,d=[sx*co+sy*n,-sx*n+sy*co,-1];return[R[0]*d[0]+R[1]*d[1]+R[2]*d[2],R[3]*d[0]+R[4]*d[1]+R[5]*d[2],R[6]*d[0]+R[7]*d[1]+R[8]*d[2]]}
+function place(w,f){const q=turn(toCam(R,w));return q[2]<0?{x:innerWidth/2+f*q[0]/-q[2],y:innerHeight/2-f*q[1]/-q[2]}:null}
+return{pin,place,motion,start,stop,get on(){return playing}}})();
