@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Real Life Battle</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Battle"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1a;color:#fff;font:16px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -141,7 +142,9 @@ p.on('error',e=>{if(peer!==p)return;if(e.type!=='unavailable-id'){if(!conn&&!Mon
 p.destroy();host=false;const q=peer=new Peer();const fail=()=>{if(peer===q&&!(conn&&conn.open))home('Room '+n+' did not answer. Try again in a minute, or pick another.')};
 q.on('open',()=>wire(q.connect(id,{reliable:true})));q.on('error',fail);setTimeout(fail,8000)})}
 $('play').onclick=()=>{show('play',0);show('pick',1);show('rooms',1);note('')};
-for(const b of $('rooms').children)b.onclick=async()=>{Mon.motion();show('rooms',0);show('pick',0);if(await setup())enter(+b.textContent);else{show('rooms',1);show('pick',1)}};
+for(const b of $('rooms').children)b.onclick=async()=>{Mon.motion();fullscreen();show('rooms',0);show('pick',0);if(await setup())enter(+b.textContent);else{show('rooms',1);show('pick',1)}};
+// iPad and Android go full screen on their own; iPhone needs the Home Screen icon
+function fullscreen(){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f||document.fullscreenElement)return;try{const p=f.call(el);p&&p.catch(()=>{})}catch(e){}}
 $('begin').onclick=()=>{send({t:'go'});fight()};
 $('snap').onclick=snap;$('again').onclick=()=>{iScanned=false;show('snap',1);show('again',0);show('sw',0);show('begin',0);show('frame',1);$('smsg').textContent=''};
 addEventListener('pointerdown',e=>{if(!playing||e.target.closest('#menu'))return;if(Math.hypot(e.clientX-RX(),e.clientY-RY())<52)return doReload();if(Math.hypot(e.clientX-SX(),e.clientY-SY())<40)return swap();firing=true;burst=GUNS[weapon].burst});
