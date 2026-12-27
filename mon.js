@@ -1,19 +1,6 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Monster Cam</title>
-<meta name="claude:search" content="A phone AR shooter game. Your camera shows the room, cartoon monsters appear around you, you aim by moving the phone and tap to shoot. Augmented reality monster hunting.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1a;color:#fff;font:16px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-video,canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(8,12,24,.86)}
-h1{margin:0;font-size:38px}button{font:700 20px system-ui;border:0;border-radius:999px;padding:16px 40px;background:#3ff0c8;color:#062019}
-p{margin:0;max-width:320px;line-height:1.45}#note{color:#ffd36b;font-size:14px;min-height:20px}
-</style></head><body>
-<video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>
-<div id="menu"><h1 id="title">Monster Cam</h1><p id="info">Find the silly monsters! Turn around until the red circle catches one, then tap to pop it. Watch out: zombies want to chomp you! Zombies need 3 taps.</p><button id="go">Start</button><p id="note"></p><a href="./" style="color:#fff">← Menu</a><p style="font-size:13px;opacity:.7">Grown-ups: stay close and clear some space.</p></div>
-<script>
-const $=i=>document.getElementById(i),v=$('v'),c=$('c'),g=c.getContext('2d');
+window.Mon=(()=>{
+
+const $=i=>document.getElementById(i),v=$('v'),c=$('m'),g=c.getContext('2d');
 let W,H,F;function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);F=Math.max(W,H)*.75}addEventListener('resize',size);size();
 let zt=6,chomp=0,aim={x:0,y:0},lock=null,R=null,gotMotion=false,dragYaw=0,dragPitch=0,mons=[],parts=[],score=0,hp=3,playing=false,last=0,spawnT=0,shot=0,hurt=0,cool=0,ac;
 let best=0;try{best=+localStorage.getItem('mc-best')||0}catch(e){}
@@ -88,19 +75,13 @@ if(chomp>0){chomp-=dt;g.fillStyle='rgba(40,0,10,.85)';const t=H*.24;g.fillRect(0
 g.textAlign='center';g.font='900 44px system-ui';g.fillText(chomp>1.6?'ZOMBIE SNACK!':'CHOMP!',W/2,H/2)}
 if(hurt>0){g.fillStyle=`rgba(255,20,60,${hurt*.5})`;g.fillRect(0,0,W,H);hurt-=dt*2}
 requestAnimationFrame(frame)}
-function over(){playing=false;if(score>best){best=score;try{localStorage.setItem('mc-best',best)}catch(e){}}mons=[];$('title').textContent='Game over';$('info').textContent=`Score ${score}. Best ${best}.`;$('go').textContent='Play again';setTimeout(()=>$('menu').style.display='flex',400)}
-const perms=window.claude?.use?window.claude.use('permissions'):Promise.resolve(null);let P=null;perms.then(p=>P=p).catch(()=>{});
-async function setup(){const notes=[];
-try{const D=window.DeviceOrientationEvent;const ask=D&&D.requestPermission?D.requestPermission():Promise.resolve('granted');
- const a=await ask;if(a!=='granted')throw 0;addEventListener('deviceorientation',onOri)}catch(e){try{if(P){await P.request(['motion']);addEventListener('deviceorientation',onOri)}}catch(_){}}
-if(!v.srcObject){try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});await v.play()}catch(e){notes.push('Camera unavailable here. Open this link in Safari or Chrome, not inside the Claude app.')}}
-return notes}
-$('go').onclick=async()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-$('go').disabled=true;const n=await setup();$('go').disabled=false;
-if(n.length&&!$('go').dataset.anyway){$('note').textContent=n[0];$('go').dataset.anyway=1;$('go').textContent='Play without camera';return}
-await new Promise(r=>setTimeout(r,400));$('menu').style.display='none';score=0;hp=3;mons=[];parts=[];spawnT=.6;playing=true;spawn(true)};
+function unused(){playing=false;if(score>best){best=score;try{localStorage.setItem('mc-best',best)}catch(e){}}mons=[];$('title').textContent='Game over';$('info').textContent=`Score ${score}. Best ${best}.`;$('go').textContent='Play again';setTimeout(()=>$('menu').style.display='flex',400)}
+async function motion(){try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission&&await D.requestPermission()!=='granted')return;addEventListener('deviceorientation',onOri)}catch(e){}}
+function start(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}score=0;hp=3;mons=[];parts=[];spawnT=.6;zt=6;chomp=0;hurt=0;lock=null;playing=true;spawn(true)}
+function stop(){playing=false;mons=[];parts=[];chomp=0;hurt=0;shot=0}
 let px,py,moved=0;addEventListener('pointerdown',e=>{if(!playing||e.target.closest('#menu'))return;px=e.clientX;py=e.clientY;fire()});
 addEventListener('pointermove',e=>{if(!playing||gotMotion||px==null)return;dragYaw+=(e.clientX-px)/F;dragPitch=Math.max(-1,Math.min(1,dragPitch+(e.clientY-py)/F));px=e.clientX;py=e.clientY});
 addEventListener('pointerup',()=>px=null);
 requestAnimationFrame(frame);
-</script></body></html>
+
+return{motion,start,stop,get on(){return playing}}})();
